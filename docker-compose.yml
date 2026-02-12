@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  ship-detection-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sar-ship-detection
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount data directories for persistence
+      - ./data:/app/data
+      - ./config:/app/config
+      # Mount .env file
+      - ./.env:/app/.env:ro
+      # Optional: mount source for development (hot reload)
+      # - ./src:/app/src
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - LOG_LEVEL=INFO
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ship-detection-network
+
+  # Optional: Add Redis for job queue (future enhancement)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: sar-redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+  #   networks:
+  #     - ship-detection-network
+  #   restart: unless-stopped
+
+networks:
+  ship-detection-network:
+    driver: bridge
+
+# volumes:
+#   redis-data:

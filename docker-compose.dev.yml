@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  ship-detection-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: sar-ship-detection-dev
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount source code for hot reload
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./examples:/app/examples
+      # Mount data directories
+      - ./data:/app/data
+      - ./config:/app/config
+      # Mount .env
+      - ./.env:/app/.env:ro
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_RELOAD=true
+      - LOG_LEVEL=DEBUG
+    env_file:
+      - .env
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+    stdin_open: true
+    tty: true
+    networks:
+      - ship-detection-network
+
+networks:
+  ship-detection-network:
+    driver: bridge

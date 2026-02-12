@@ -1,0 +1,45 @@
+# Development Dockerfile with hot reload and debugging support
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    g++ \
+    gcc \
+    gdal-bin \
+    libgdal-dev \
+    python3-gdal \
+    git \
+    curl \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV GDAL_CONFIG=/usr/bin/gdal-config \
+    CPLUS_INCLUDE_PATH=/usr/include/gdal \
+    C_INCLUDE_PATH=/usr/include/gdal
+
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --upgrade pip && \
+    pip install GDAL==$(gdal-config --version) && \
+    pip install -r requirements.txt && \
+    pip install ipython ipdb watchdog
+
+# Development tools
+RUN pip install black flake8 pytest pytest-cov pytest-asyncio
+
+# Copy application (or mount as volume for live reload)
+COPY . .
+
+# Create directories
+RUN mkdir -p data/downloads data/results data/cache config
+
+EXPOSE 8000
+
+# Development command with hot reload
+CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
