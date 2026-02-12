@@ -44,7 +44,7 @@ data/cache/*
 !data/cache/.gitkeep
 
 # GEE credentials
-config/gee-credentials.json
+config/gee-service-account.json
 
 # Testing
 .pytest_cache/
